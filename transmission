@@ -1,4 +1,4 @@
-# 10/11
+# 10/11 Work, Done in VSCODE
 # Tunneling Width and Barrier Height Analysis
  
 #Libraries
@@ -64,4 +64,31 @@ fitted_height = result.params['Height'].value
 print(f"Fitted Width: {fitted_width} nm")
 print(f"Fitted Height: {fitted_height} ueV")
 
-# Graphing Results
+
+# Graphing Results as Heatmap
+def plot_T_heatmap(E):
+    Energy_Graph = E
+    # Array of Widths, Heights and Transmissions
+    width_array = np.linspace(1, 220, 50) # nm
+    heights_array = np.linspace(1, 70, 50) # ueV
+    magnitude = np.array(transmission(Energy_Graph, width_array, heights_array)) # 2D array of transmission values
+    x = width_array
+    y = heights_array   
+    # Create meshgrid for widths and heights
+    W_grid, H_grid = np.meshgrid(x, y)
+    # Compute transmission for each pair
+    m = magnitude = transmission(Energy_Graph, W_grid, H_grid) # 2D array of transmission values
+
+    # Plotted Heatmap
+    plt.rcParams["font.family"] = "Times New Roman"
+    plt.pcolor(x, y, m, shading='auto', cmap='viridis')
+    plt.colorbar(label='Transmission Probability')
+    plt.xlabel('Width (nm)')
+    plt.ylabel('Height (ueV)')
+    plt.title(f'Transmission Probability Heatmap for {Energy_Graph} ueV')
+    plt.legend()
+    return plt.show()
+
+plot_T_heatmap(9.2)
+
+plot_T_heatmap(0.92)
