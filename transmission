@@ -1,0 +1,67 @@
+# 10/11
+# Tunneling Width and Barrier Height Analysis
+ 
+#Libraries
+import numpy as np
+import lmfit as lm
+import matplotlib.pyplot as plt
+# Constants in Si Units
+h = 6.62607015 *10**-34 # (J * s) Planck Constant
+h_b = h / (2 * np.pi) # Reduced Planck Constant
+m = 0.067 * (9.10938371 *10**-31) # (kg) mass of electron in GaAs
+e = 2.718281828459045 # Euler's Number
+
+#Transmission Direct Calculator 
+
+def transmission(Energy, Width, Height):
+    V = Height *10**-6 *(1.602176624*10**-19) # J
+    E = Energy *10**-6 *(1.602176624*10**-19) # J
+    a = Width * 10**-9 # m
+    barrier_energy_component = (0.25 * (V**2) / (E*np.abs(E-V))) # unitless
+    sinh_component = (2*a*np.sqrt(2*m*np.abs(E-V)) / h_b) # unitless
+    #sinh = (e**(sinh_component) - e**(-sinh_component)) # unitless
+    sinh = np.sinh(sinh_component) # unitless
+    sinh_squared = sinh**2 # unitless
+    inverse_transmission = 1 + (barrier_energy_component * sinh_squared) # unitless
+    transmission = 1 / inverse_transmission # unitless
+    return transmission
+
+Energy_1 = 9.2 # ueV
+Energy_2 = 0.92 # ueV
+Width = 44.0152 # nm
+Height = 9.199886 # ueV
+print("Transmission Value:", transmission(Energy_1, Width, Height)) ## INPUT energy in ueV, width in nm, height in ueV
+
+print("Transmission Value:", transmission(Energy_2, Width, Height)) ## INPUT energy in ueV, width in nm, height in ueV
+
+# Solver for Width and Height at Two Energies
+
+# Defining the Constants
+E1 = Energy_1
+E2 = Energy_2
+T1 = 0.9999
+T2 = 0.75
+# Initial Guesses
+initial_width = 20 # nm
+initial_height = 9.19 # ueV
+# Model Function
+def model(para, E1, E2):
+    Width = para['Width']
+    Height = para['Height']
+    T1_calc = transmission(E1, Width, Height)
+    T2_calc = transmission(E2, Width, Height)
+    return [T1_calc - T1, T2_calc - T2]
+# Parameters
+params = lm.Parameters()
+params.add('Width', value=initial_width, min=0.01, max=220) # nm
+params.add('Height', value=initial_height, min=1, max=70) # ueV
+# Minimization
+minimizer = lm.Minimizer(model, params, fcn_args=(E1, E2))
+result = minimizer.minimize()
+# Output Results
+fitted_width = result.params['Width'].value
+fitted_height = result.params['Height'].value
+print(f"Fitted Width: {fitted_width} nm")
+print(f"Fitted Height: {fitted_height} ueV")
+
+# Graphing Results
