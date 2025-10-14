@@ -81,7 +81,7 @@ def plot_T_heatmap(E):
 
     # Plotted Heatmap
     plt.rcParams["font.family"] = "Times New Roman"
-    plt.pcolor(x, y, m, shading='auto', cmap='viridis')
+    plt.pcolor(x, y, m, shading='auto', cmap='bwr', vmin=0.5, vmax=1)
     plt.colorbar(label='Transmission Probability')
     plt.xlabel('Width (nm)')
     plt.ylabel('Height (ueV)')
@@ -91,4 +91,5 @@ def plot_T_heatmap(E):
 
 plot_T_heatmap(9.2)
 
-plot_T_heatmap(0.92)
+plot_T_heatmap(1.84)
+
